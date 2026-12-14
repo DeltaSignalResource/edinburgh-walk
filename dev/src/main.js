@@ -4,7 +4,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
@@ -19,7 +18,7 @@ const ui = {
 };
 
 // ---------- Renderer & scene
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', reversedDepthBuffer: true });
 const QUALITY = { low: 0.75, mid: 1.0, high: Math.min(window.devicePixelRatio, 1.6) };
 let quality = localStorage.getItem('edi-quality') || 'mid';
 renderer.setPixelRatio(QUALITY[quality] || 1);
@@ -32,7 +31,7 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const FOG = new THREE.Color(0xaeb4b8);
 scene.fog = new THREE.FogExp2(FOG, 0.0009);
-const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.08, 3000);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.25, 3000);
 camera.rotation.order = 'YXZ';
 
 const hemi = new THREE.HemisphereLight(0xd6dde3, 0x3a342e, 0.12);
@@ -41,24 +40,34 @@ const sun = new THREE.DirectionalLight(0xfff2e4, 0.55);
 sun.position.set(-120, 260, 90);
 scene.add(sun);
 
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
-composer.addPass(new RenderPass(scene, camera));
+const beauty = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, stencilBuffer: false });
+beauty.depthTexture = new THREE.DepthTexture(1, 1, THREE.FloatType);
+beauty.depthTexture.format = THREE.DepthFormat;
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));
 const ao = new N8AOPass(scene, camera, innerWidth, innerHeight);
+ao.configuration.autoRenderBeauty = false;   // we hand it the antialiased frame instead
 ao.configuration.aoRadius = 2.2;
 ao.configuration.distanceFalloff = 1.0;
-ao.configuration.intensity = 3.2;
+ao.configuration.intensity = 3.0;
+ao.configuration.aoSamples = 16;
+ao.configuration.denoiseSamples = 8;
+ao.configuration.denoiseRadius = 12;
 ao.configuration.halfRes = true;
 ao.configuration.depthAwareUpsampling = true;
 ao.configuration.gammaCorrection = false;
+ao.beautyRenderTarget = beauty;
 composer.addPass(ao);
 composer.addPass(new OutputPass());
 function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  composer.setPixelRatio(renderer.getPixelRatio());
+  const pr = renderer.getPixelRatio();
+  beauty.setSize(Math.floor(innerWidth * pr), Math.floor(innerHeight * pr));
+  composer.setPixelRatio(pr);
   composer.setSize(innerWidth, innerHeight);
-  ao.setSize(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio());
+  ao.setSize(innerWidth * pr, innerHeight * pr);
+  ao.beautyRenderTarget = beauty;
 }
 addEventListener('resize', resize);
 resize();
@@ -92,12 +101,24 @@ varying vec3 vTpWorld; varying vec3 vTpNormal;
 uniform sampler2D tpDiff; uniform sampler2D tpNor; uniform vec3 tpMean; uniform float tpScale; uniform float tpNorStrength;
 vec3 tpWeights(vec3 n){ vec3 w = pow(abs(n), vec3(4.0)); return w / (w.x + w.y + w.z + 1e-5); }
 `;
+const FAR_COLOR = `
+  float tpDist = length(vViewPosition);
+  float tpFar = smoothstep(30.0, 140.0, tpDist);
+  #if defined( USE_COLOR_ALPHA )
+    diffuseColor *= vec4(mix(vColor.rgb, vec3(0.93), tpFar), vColor.a);
+  #elif defined( USE_COLOR )
+    diffuseColor.rgb *= mix(vColor.rgb, vec3(0.93), tpFar);
+  #endif
+`;
 const TP_FRAG_COLOR = `
   vec3 tpNw = normalize(vTpNormal);
   vec3 tpW = tpWeights(tpNw);
   vec3 tpP = vTpWorld / tpScale;
   vec3 tpC = texture2D(tpDiff, tpP.zy).rgb * tpW.x + texture2D(tpDiff, tpP.xz).rgb * tpW.y + texture2D(tpDiff, tpP.xy).rgb * tpW.z;
-  diffuseColor.rgb *= clamp(tpC / tpMean, 0.0, 2.6);
+  diffuseColor.rgb *= mix(clamp(tpC / tpMean, 0.0, 2.6), vec3(1.0), 0.6 * tpFar);
+`;
+const TP_FRAG_ROUGH = `
+  roughnessFactor = mix(roughnessFactor, max(roughnessFactor, 0.6), smoothstep(40.0, 180.0, tpDist));
 `;
 const TP_FRAG_NORMAL = `
   #ifdef TP_NORMAL
@@ -110,30 +131,35 @@ const TP_FRAG_NORMAL = `
     ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y);
     tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
     vec3 wn = normalize(tx.zyx * tpW.x + ty.xzy * tpW.y + tz.xyz * tpW.z);
-    wn = normalize(mix(n, wn, tpNorStrength));
+    wn = normalize(mix(n, wn, tpNorStrength * (1.0 - smoothstep(18.0, 80.0, tpDist))));
     vec3 vn = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
     normal = faceDirection * vn;
   }
   #endif
 `;
 
-function triplanar(mat, info, scale) {
-  const hasNor = !!info.n;
-  const uniforms = {
+function patchMaterial(mat, info, scale) {
+  const tex = !!info, hasNor = tex && !!info.n;
+  const uniforms = tex ? {
     tpDiff: { value: loadTex(info.d, true) },
     tpNor: { value: hasNor ? loadTex(info.n, false) : null },
     tpMean: { value: new THREE.Vector3(...info.mean.map((v) => Math.max(v, 0.02))) },
     tpScale: { value: Math.max(0.25, scale || 2) },
     tpNorStrength: { value: 0.85 },
-  };
+  } : {};
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = TP_VERT_HEAD + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + TP_VERT);
-    shader.fragmentShader = (hasNor ? '#define TP_NORMAL\n' : '') + TP_FRAG_HEAD + shader.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + TP_FRAG_COLOR)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + TP_FRAG_NORMAL);
+    let fs = shader.fragmentShader.replace('#include <color_fragment>', FAR_COLOR);
+    if (tex) {
+      shader.vertexShader = TP_VERT_HEAD + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + TP_VERT);
+      fs = (hasNor ? '#define TP_NORMAL\n' : '') + TP_FRAG_HEAD + fs
+        .replace(FAR_COLOR, FAR_COLOR + TP_FRAG_COLOR)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + TP_FRAG_ROUGH)
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + TP_FRAG_NORMAL);
+    }
+    shader.fragmentShader = fs;
   };
-  mat.customProgramCacheKey = () => 'tp' + (hasNor ? 'n' : '');
+  mat.customProgramCacheKey = () => (tex ? 'tp' + (hasNor ? 'n' : '') : 'far');
   mat.needsUpdate = true;
 }
 
@@ -171,7 +197,7 @@ function dress(root) {
       if (m.userData._dressed) continue;
       m.userData._dressed = true; matCount++;
       const key = m.userData.tex;
-      if (key && textures[key]) triplanar(m, textures[key], m.userData.texScale);
+      patchMaterial(m, key && textures[key] ? textures[key] : null, m.userData.texScale);
       if (m.emissiveIntensity > 0 && m.emissive && m.emissive.getHex() !== 0) m.emissiveIntensity *= 1.4;
       if (m.transparent) m.depthWrite = false;
       const n = m.name || '';
@@ -488,7 +514,13 @@ function update(dt) {
   ui.compass.textContent = `${compassDirs[Math.round(heading / 45) % 8]} ${heading.toFixed(0)}°`;
 
 }
-function draw() { composer.render(); }
+function draw() {
+  renderer.setRenderTarget(beauty);
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  ao.beautyRenderTarget = beauty;
+  composer.render();
+}
 function frame() {
   update(Math.min(clock.getDelta(), 1 / 20));
   draw();

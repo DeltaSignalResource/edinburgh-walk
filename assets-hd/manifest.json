@@ -2,19 +2,19 @@
  "chunks": [
   {
    "file": "assets-hd/city_01.glb",
-   "bytes": 15349508
+   "bytes": 15349512
   },
   {
    "file": "assets-hd/city_02.glb",
-   "bytes": 5747108
+   "bytes": 5747088
   },
   {
    "file": "assets-hd/city_04.glb",
-   "bytes": 14877972
+   "bytes": 14877960
   },
   {
    "file": "assets-hd/city_05.glb",
-   "bytes": 7785848
+   "bytes": 7785852
   },
   {
    "file": "assets-hd/city_06.glb",
@@ -22,15 +22,15 @@
   },
   {
    "file": "assets-hd/city_07.glb",
-   "bytes": 16376848
+   "bytes": 16376852
   },
   {
    "file": "assets-hd/city_08.glb",
-   "bytes": 13252704
+   "bytes": 13252716
   },
   {
    "file": "assets-hd/city_10.glb",
-   "bytes": 1008012
+   "bytes": 1102356
   },
   {
    "file": "assets-hd/city_12.glb",
@@ -38,24 +38,24 @@
   },
   {
    "file": "assets-hd/city_13.glb",
-   "bytes": 7018552
+   "bytes": 7018536
   },
   {
    "file": "assets-hd/city_14.glb",
-   "bytes": 1716320
+   "bytes": 1716156
   },
   {
    "file": "assets-hd/city_15.glb",
-   "bytes": 6105068
+   "bytes": 6105064
   },
   {
    "file": "assets-hd/city_16.glb",
-   "bytes": 4554012
+   "bytes": 4554016
   }
  ],
  "collision": {
   "file": "assets/collision.glb",
-  "bytes": 8327000
+  "bytes": 8346420
  },
  "textures": "tex2k/textures.json"
 }

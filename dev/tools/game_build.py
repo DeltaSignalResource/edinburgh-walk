@@ -64,7 +64,22 @@ for k, e in FAILED[:30]:
 
 sc = bpy.context.scene
 sc.frame_set(1)
+bpy.context.view_layer.update()
 depsgraph = bpy.context.evaluated_depsgraph_get()
+
+# --- Bake every object's evaluated world transform and cut it loose from parents,
+# constraints and animation. Vehicles hang off animated 'Axle' empties: deleting the
+# empties later would otherwise drop the car bodies back to their parent-space origin.
+world = {ob.name: ob.matrix_world.copy() for ob in sc.objects}
+for ob in sc.objects:
+    ob.parent = None
+for ob in sc.objects:
+    ob.animation_data_clear()
+    ob.constraints.clear()
+    ob.matrix_world = world[ob.name]
+bpy.context.view_layer.update()
+depsgraph = bpy.context.evaluated_depsgraph_get()
+print('BAKED transforms', len(world), flush=True)
 
 # --- Lights -> JSON (positions in glTF space: x, z, -y)
 lights = []

@@ -2,59 +2,59 @@
  "chunks": [
   {
    "file": "assets/city_01.glb",
-   "bytes": 2099836
+   "bytes": 2099832
   },
   {
    "file": "assets/city_02.glb",
-   "bytes": 1552160
+   "bytes": 1553584
   },
   {
    "file": "assets/city_04.glb",
-   "bytes": 4297512
+   "bytes": 4308000
   },
   {
    "file": "assets/city_05.glb",
-   "bytes": 4089928
+   "bytes": 4090364
   },
   {
    "file": "assets/city_06.glb",
-   "bytes": 3204392
+   "bytes": 3205344
   },
   {
    "file": "assets/city_07.glb",
-   "bytes": 3585516
+   "bytes": 3585596
   },
   {
    "file": "assets/city_08.glb",
-   "bytes": 5191728
+   "bytes": 5188776
   },
   {
    "file": "assets/city_10.glb",
-   "bytes": 840620
+   "bytes": 841220
   },
   {
    "file": "assets/city_12.glb",
-   "bytes": 896680
+   "bytes": 896700
   },
   {
    "file": "assets/city_13.glb",
-   "bytes": 3163296
+   "bytes": 3163600
   },
   {
    "file": "assets/city_14.glb",
-   "bytes": 851636
+   "bytes": 856868
   },
   {
    "file": "assets/city_15.glb",
-   "bytes": 1732276
+   "bytes": 1732968
   },
   {
    "file": "assets/city_16.glb",
-   "bytes": 1658232
+   "bytes": 1658024
   }
  ],
  "collision": {
   "file": "assets/collision.glb",
-  "bytes": 8327000
+  "bytes": 8346420
  }
 }
