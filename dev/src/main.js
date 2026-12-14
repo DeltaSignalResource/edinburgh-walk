@@ -402,6 +402,7 @@ ui.start.addEventListener('click', begin);
 ui.pause.addEventListener('click', () => { renderer.domElement.requestPointerLock(); setPaused(false); });
 
 let padActive = false;
+let sprintLatch = false;  // L3 click starts a sprint that lasts until the left stick is let go
 const prevButtons = [];
 addEventListener('gamepadconnected', (e) => {
   padActive = true; ui.pad.classList.add('on');
@@ -455,7 +456,9 @@ function update(dt) {
       const k = 2.6 * (camera.fov / 62) * dt;
       player.yaw -= lx * Math.abs(lx) * k * 1.15;
       player.pitch -= ly * Math.abs(ly) * k * 0.8;
-      sprint = pad.b[7] > 0.3 || pad.b[10] > 0.5;
+      if (pad.pressed(10)) sprintLatch = true;
+      if (pad.move[0] === 0 && pad.move[1] === 0) sprintLatch = false;
+      sprint = sprintLatch;
       zoom = pad.b[6] || 0;
       if (player.fly) up += (pad.b[0] || 0) - (pad.b[1] || 0);
       else if (pad.pressed(0) && player.onGround) player.vel.y = 4.2;
@@ -485,7 +488,7 @@ function update(dt) {
       player.vel.lerp(wish, 1 - Math.exp(-dt * 6));
       player.pos.addScaledVector(player.vel, dt);
     } else {
-      const speed = sprint ? 4.2 : 2.4;
+      const speed = sprint ? 6.3 : 2.4;
       wish.copy(fwd).multiplyScalar(-mz).addScaledVector(right, mx).multiplyScalar(speed);
       const steps = 4, h = dt / steps;
       for (let i = 0; i < steps; i++) {
@@ -498,7 +501,7 @@ function update(dt) {
         if (jumping && player.vel.y === 0 && !player.onGround) player.vel.y = 0;
       }
       if (player.pos.y < -30) { teleport(spotIndex); toast('掉出地图了，已送回景点'); }
-      bob += (Math.hypot(mx, mz) > 0.05 && player.onGround) ? dt * (sprint ? 11 : 9) : 0;
+      bob += (Math.hypot(mx, mz) > 0.05 && player.onGround) ? dt * (sprint ? 12.5 : 9) : 0;
     }
   }
 
