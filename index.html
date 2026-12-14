@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏰</text></svg>">
+<title>爱丁堡老城漫步 · Edinburgh Old Town Walk</title>
+<meta name="description" content="在浏览器里走进雨后的爱丁堡老城：从韦弗利桥到皇家一英里。支持 Xbox 手柄。">
+<style>
+  :root { --ink: #f3eee7; --dim: #c9c1b6; --glass: rgba(24, 22, 20, .62); --line: rgba(255, 245, 230, .16); --amber: #e8b46a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #8d9296; color: var(--ink);
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif; }
+  canvas { display: block; }
+  .panel { background: var(--glass); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    border: 1px solid var(--line); border-radius: 14px; }
+
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 10;
+    background: radial-gradient(ellipse at 50% 30%, #6f6a64 0%, #2b2826 70%); transition: opacity .8s; }
+  #loading.gone { opacity: 0; pointer-events: none; }
+  .card { width: min(620px, 92vw); padding: 34px 38px 30px; }
+  h1 { margin: 0 0 4px; font-size: 30px; font-weight: 600; letter-spacing: .04em; }
+  .sub { margin: 0 0 22px; color: var(--dim); font-size: 14px; letter-spacing: .02em; }
+  .track { height: 4px; background: rgba(255,255,255,.12); border-radius: 4px; overflow: hidden; }
+  #bar { height: 100%; width: 0; background: linear-gradient(90deg, #c9a27a, var(--amber)); transition: width .25s; }
+  #status { margin: 10px 0 18px; font-size: 13px; color: var(--dim); min-height: 1.2em; }
+  #start { display: none; width: 100%; padding: 14px; font-size: 17px; border-radius: 10px; border: 0; cursor: pointer;
+    background: var(--amber); color: #2a2017; font-weight: 600; letter-spacing: .05em; }
+  #loading.ready #start { display: block; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; font-size: 13px; color: var(--dim); }
+  .controls h3 { margin: 0 0 6px; font-size: 13px; color: var(--ink); font-weight: 600; }
+  .controls div p { margin: 3px 0; }
+  kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line);
+    background: rgba(255,255,255,.07); color: var(--ink); font: 12px ui-monospace, Menlo, monospace; text-align: center; }
+  .credit { margin-top: 20px; font-size: 11.5px; line-height: 1.6; color: #a59d92; }
+  .credit a { color: #d7c4ad; }
+
+  #hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
+  #hud.show { opacity: 1; }
+  #topbar { position: absolute; top: 16px; left: 16px; display: flex; gap: 8px; font-size: 12.5px; }
+  #topbar span { padding: 6px 11px; }
+  #pad { opacity: .45; } #pad.on { opacity: 1; }
+  #caption { position: absolute; left: 50%; bottom: 34px; transform: translate(-50%, 12px); opacity: 0; transition: .6s;
+    padding: 14px 22px; max-width: min(720px, 90vw); text-align: center; }
+  #caption.show { opacity: 1; transform: translate(-50%, 0); }
+  #capTitle { font-size: 17px; font-weight: 600; letter-spacing: .03em; }
+  #capStory { margin-top: 4px; font-size: 13.5px; color: var(--dim); }
+  #toast { position: absolute; top: 16px; left: 50%; transform: translate(-50%, -8px); opacity: 0; transition: .35s;
+    padding: 8px 16px; font-size: 13px; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #cross { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: rgba(255,255,255,.55); }
+  #hint { position: absolute; right: 16px; bottom: 16px; font-size: 11.5px; color: var(--dim); padding: 8px 12px; line-height: 1.7; }
+
+  #pause { position: fixed; inset: 0; display: none; place-items: center; background: rgba(20,18,16,.45); z-index: 5; cursor: pointer; }
+  #pause.show { display: grid; }
+  #pause .panel { padding: 20px 30px; font-size: 15px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="loading" class="">
+  <div class="card panel">
+    <h1>爱丁堡老城漫步</h1>
+    <p class="sub">Edinburgh Old Town Walk · 从韦弗利桥到皇家一英里 · 雨停之后</p>
+    <div class="track"><div id="bar"></div></div>
+    <div id="status">准备中…</div>
+    <button id="start">进入老城 · 按手柄 A 键或点击</button>
+    <div class="controls">
+      <div>
+        <h3>🎮 Xbox 手柄</h3>
+        <p>左摇杆 走路 · 右摇杆 看</p>
+        <p>RT / 按下左摇杆 奔跑</p>
+        <p>A 跳 · B 配乐开关 · Y 飞行（A/B 升降）</p>
+        <p>LB / RB 切换 14 个原作机位</p>
+        <p>LT 长焦 · X 隐藏界面拍照</p>
+        <p>十字键上下 画质 · ≡ 暂停</p>
+      </div>
+      <div>
+        <h3>⌨️ 键盘鼠标</h3>
+        <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 走路 · 鼠标 看</p>
+        <p><kbd>Shift</kbd> 奔跑 · <kbd>Space</kbd> 跳</p>
+        <p><kbd>F</kbd> 飞行（<kbd>Space</kbd>/<kbd>C</kbd> 升降）</p>
+        <p><kbd>Q</kbd>/<kbd>E</kbd> 切换机位 · <kbd>R</kbd> 回到机位</p>
+        <p><kbd>Z</kbd> 长焦 · 滚轮 视角 · <kbd>H</kbd> 拍照</p>
+        <p><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 画质 · <kbd>M</kbd> 配乐</p>
+      </div>
+    </div>
+    <div class="credit">
+      场景源自 <a href="https://github.com/w1379/Edinburgh-Through-the-Lens" target="_blank" rel="noopener">Edinburgh Through the Lens</a> — w1379（三维模型 CC BY 4.0，代码 MIT），
+      本作为实时化改编：网格经过简化，材质换成实时三平面贴图。地图 © OpenStreetMap contributors（ODbL），
+      高程 Scottish Public Sector LiDAR（OGL v3.0），贴图与天空 Poly Haven（CC0），配乐《The Flowers of Edinburgh》混音 © w1379（CC BY 4.0）。详见 <a href="https://github.com/DeltaSignalResource/edinburgh-walk" target="_blank" rel="noopener">仓库说明</a>。
+    </div>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="topbar"><span class="panel" id="mode">步行</span><span class="panel" id="compass">北 0°</span><span class="panel" id="pad">🎮</span></div>
+  <div id="toast" class="panel"></div>
+  <div id="cross"></div>
+  <div id="caption" class="panel"><div id="capTitle"></div><div id="capStory"></div></div>
+  <div id="hint" class="panel">LB/RB 或 Q/E 切换机位 · Y/F 飞行</div>
+</div>
+<div id="pause"><div class="panel">已暂停 · 点击或按 ≡ 继续</div></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

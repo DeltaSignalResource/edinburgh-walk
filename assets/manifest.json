@@ -1,0 +1,60 @@
+{
+ "chunks": [
+  {
+   "file": "assets/city_01.glb",
+   "bytes": 2099836
+  },
+  {
+   "file": "assets/city_02.glb",
+   "bytes": 1552160
+  },
+  {
+   "file": "assets/city_04.glb",
+   "bytes": 4297512
+  },
+  {
+   "file": "assets/city_05.glb",
+   "bytes": 4089928
+  },
+  {
+   "file": "assets/city_06.glb",
+   "bytes": 3204392
+  },
+  {
+   "file": "assets/city_07.glb",
+   "bytes": 3585516
+  },
+  {
+   "file": "assets/city_08.glb",
+   "bytes": 5191728
+  },
+  {
+   "file": "assets/city_10.glb",
+   "bytes": 840620
+  },
+  {
+   "file": "assets/city_12.glb",
+   "bytes": 896680
+  },
+  {
+   "file": "assets/city_13.glb",
+   "bytes": 3163296
+  },
+  {
+   "file": "assets/city_14.glb",
+   "bytes": 851636
+  },
+  {
+   "file": "assets/city_15.glb",
+   "bytes": 1732276
+  },
+  {
+   "file": "assets/city_16.glb",
+   "bytes": 1658232
+  }
+ ],
+ "collision": {
+  "file": "assets/collision.glb",
+  "bytes": 8327000
+ }
+}

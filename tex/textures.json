@@ -1,0 +1,188 @@
+{
+ "asphalt_02": {
+  "d": "tex/asphalt_02_d.jpg",
+  "mean": [
+   0.1121,
+   0.1102,
+   0.0979
+  ]
+ },
+ "castle_wall_varriation": {
+  "d": "tex/castle_wall_varriation_d.jpg",
+  "mean": [
+   0.2675,
+   0.2331,
+   0.1639
+  ],
+  "n": "tex/castle_wall_varriation_n.jpg"
+ },
+ "cobblestone_floor_02": {
+  "d": "tex/cobblestone_floor_02_d.jpg",
+  "mean": [
+   0.1772,
+   0.1495,
+   0.1077
+  ],
+  "n": "tex/cobblestone_floor_02_n.jpg"
+ },
+ "cobblestone_floor_09": {
+  "d": "tex/cobblestone_floor_09_d.jpg",
+  "mean": [
+   0.1155,
+   0.0875,
+   0.0597
+  ],
+  "n": "tex/cobblestone_floor_09_n.jpg"
+ },
+ "concrete_floor_02": {
+  "d": "tex/concrete_floor_02_d.jpg",
+  "mean": [
+   0.2009,
+   0.1694,
+   0.1145
+  ]
+ },
+ "gravel_concrete_04": {
+  "d": "tex/gravel_concrete_04_d.jpg",
+  "mean": [
+   0.1988,
+   0.1667,
+   0.116
+  ]
+ },
+ "grey_plaster_03": {
+  "d": "tex/grey_plaster_03_d.jpg",
+  "mean": [
+   0.3243,
+   0.2499,
+   0.1653
+  ],
+  "n": "tex/grey_plaster_03_n.jpg"
+ },
+ "pavement": {
+  "d": "tex/pavement_d.jpg",
+  "mean": [
+   0.2408,
+   0.2249,
+   0.2128
+  ],
+  "n": "tex/pavement_n.jpg"
+ },
+ "large_sandstone_blocks": {
+  "d": "tex/large_sandstone_blocks_d.jpg",
+  "mean": [
+   0.1029,
+   0.0955,
+   0.0769
+  ],
+  "n": "tex/large_sandstone_blocks_n.jpg"
+ },
+ "lichen_rock": {
+  "d": "tex/lichen_rock_d.jpg",
+  "mean": [
+   0.0701,
+   0.0558,
+   0.04
+  ],
+  "n": "tex/lichen_rock_n.jpg"
+ },
+ "old_stone_wall_02": {
+  "d": "tex/old_stone_wall_02_d.jpg",
+  "mean": [
+   0.2417,
+   0.1817,
+   0.1228
+  ],
+  "n": "tex/old_stone_wall_02_n.jpg"
+ },
+ "red_sandstone_pavement": {
+  "d": "tex/red_sandstone_pavement_d.jpg",
+  "mean": [
+   0.1349,
+   0.1015,
+   0.0721
+  ],
+  "n": "tex/red_sandstone_pavement_n.jpg"
+ },
+ "rock_surface": {
+  "d": "tex/rock_surface_d.jpg",
+  "mean": [
+   0.1609,
+   0.1192,
+   0.0838
+  ],
+  "n": "tex/rock_surface_n.jpg"
+ },
+ "roof_slates_02": {
+  "d": "tex/roof_slates_02_d.jpg",
+  "mean": [
+   0.2966,
+   0.2534,
+   0.1942
+  ],
+  "n": "tex/roof_slates_02_n.jpg"
+ },
+ "roof_slates_03": {
+  "d": "tex/roof_slates_03_d.jpg",
+  "mean": [
+   0.17,
+   0.1635,
+   0.1442
+  ],
+  "n": "tex/roof_slates_03_n.jpg"
+ },
+ "rusty_metal_03": {
+  "d": "tex/rusty_metal_03_d.jpg",
+  "mean": [
+   0.2395,
+   0.0979,
+   0.0078
+  ],
+  "n": "tex/rusty_metal_03_n.jpg"
+ },
+ "sandstone_cracks": {
+  "d": "tex/sandstone_cracks_d.jpg",
+  "mean": [
+   0.6423,
+   0.3605,
+   0.179
+  ],
+  "n": "tex/sandstone_cracks_n.jpg"
+ },
+ "stone_wall_02": {
+  "d": "tex/stone_wall_02_d.jpg",
+  "mean": [
+   0.1123,
+   0.0811,
+   0.0613
+  ],
+  "n": "tex/stone_wall_02_n.jpg"
+ },
+ "stone_wall_04": {
+  "d": "tex/stone_wall_04_d.jpg",
+  "mean": [
+   0.1751,
+   0.1511,
+   0.131
+  ],
+  "n": "tex/stone_wall_04_n.jpg"
+ },
+ "weathered_peeling_timber": {
+  "d": "tex/weathered_peeling_timber_d.jpg",
+  "mean": [
+   0.1783,
+   0.1542,
+   0.1235
+  ],
+  "n": "tex/weathered_peeling_timber_n.jpg"
+ },
+ "worn_asphalt": {
+  "d": "tex/worn_asphalt_d.jpg",
+  "mean": [
+   0.0648,
+   0.042,
+   0.0289
+  ],
+  "n": "tex/worn_asphalt_n.jpg"
+ }
+}
