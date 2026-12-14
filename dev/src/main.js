@@ -485,7 +485,7 @@ function update(dt) {
       player.vel.lerp(wish, 1 - Math.exp(-dt * 6));
       player.pos.addScaledVector(player.vel, dt);
     } else {
-      const speed = sprint ? 4.2 : 1.6;
+      const speed = sprint ? 4.2 : 2.4;
       wish.copy(fwd).multiplyScalar(-mz).addScaledVector(right, mx).multiplyScalar(speed);
       const steps = 4, h = dt / steps;
       for (let i = 0; i < steps; i++) {
@@ -498,7 +498,7 @@ function update(dt) {
         if (jumping && player.vel.y === 0 && !player.onGround) player.vel.y = 0;
       }
       if (player.pos.y < -30) { teleport(spotIndex); toast('掉出地图了，已送回景点'); }
-      bob += (Math.hypot(mx, mz) > 0.05 && player.onGround) ? dt * (sprint ? 11 : 7.5) : 0;
+      bob += (Math.hypot(mx, mz) > 0.05 && player.onGround) ? dt * (sprint ? 11 : 9) : 0;
     }
   }
 
