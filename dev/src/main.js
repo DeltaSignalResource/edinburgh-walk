@@ -138,8 +138,9 @@ function triplanar(mat, info, scale) {
 }
 
 // ---------- Loading
-const manifest = await (await fetch('assets/manifest.json')).json();
-const textures = await (await fetch('tex/textures.json')).json();
+const LITE = new URLSearchParams(location.search).has('lite');
+const manifest = await (await fetch(LITE ? 'assets/manifest.json' : 'assets-hd/manifest.json')).json();
+const textures = await (await fetch(manifest.textures || 'tex/textures.json')).json();
 const spots = await (await fetch('spots.json')).json();
 
 const gltf = new GLTFLoader();
@@ -174,6 +175,10 @@ function dress(root) {
       if (m.emissiveIntensity > 0 && m.emissive && m.emissive.getHex() !== 0) m.emissiveIntensity *= 1.4;
       if (m.transparent) m.depthWrite = false;
       const n = m.name || '';
+      if (/Roadpaint|Doubleyellow|Linestone|lettering/.test(n)) {
+        // road paint sits millimetres above the asphalt: pull it forward in depth so it never sinks
+        m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4;
+      }
       if (/Water|puddle|Puddle/.test(n) && m.metalness > 0.5) {
         // rain water: a dark dielectric mirror, not a chrome sheet
         m.metalness = 0; m.roughness = 0.03; m.color.setRGB(0.015, 0.016, 0.018); m.envMapIntensity = 1.1;

@@ -6,6 +6,11 @@
 
 场景来自 [w1379/Edinburgh-Through-the-Lens](https://github.com/w1379/Edinburgh-Through-the-Lens)。那是一个用 Blender 和 Python 程序化重建的老城街区，这里把它改编成了可以实时走动的网页版。
 
+**两个版本**
+
+- **高精度版（默认）**：约 1700 万个三角形，2048px 贴图，首次加载约 140 MB。Apple Silicon 的 Mac 都能流畅运行
+- **轻量版**：约 570 万个三角形，1024px 贴图，约 60 MB。适合较旧的电脑，地址后面加 `?lite`：https://deltasignalresource.github.io/edinburgh-walk/?lite
+
 ## 操作
 
 | | 🎮 Xbox 手柄 | ⌨️ 键盘鼠标 |
@@ -26,7 +31,7 @@
 ## 和原作的区别
 
 - **实时渲染**：原作的照片和短片是用 Blender Cycles 离线渲染的。这里是 WebGL 实时渲染，光影和细节都简化了。
-- **网格简化**：原始场景约 3500 万个三角形（含实例），经 meshoptimizer 简化到约 570 万个，压缩后约 41 MB。
+- **网格简化**：原始场景约 3500 万个三角形（含实例）。高精度版逐个物体简化，误差不超过物体尺寸的 0.2%，且最多 3 厘米；路面标线和招牌字不简化。车站和花园主要是从桥上远看，简化得多一些。最终约 1700 万个三角形，压缩后约 100 MB。轻量版整体简化到约 570 万个，约 41 MB。
 - **材质**：原作的 Cycles 程序化材质换成了平均颜色，加上 Poly Haven 扫描贴图的世界坐标三平面贴图（triplanar）。每块石头的色差和风化程度烘焙进了顶点色。湿路面单独调暗、调亮了反光。
 - **行人和车辆**定格在原作动画的第一帧。
 - **能走的范围**就是原作建模的那段路线。远处的楼多半只有轮廓，飞出去会看到布景板的背面。
@@ -36,8 +41,8 @@
 
 ```
 index.html, main.js       游戏页面与打包后的脚本（three.js r187、three-mesh-bvh、N8AO）
-assets/                    简化后的街区模型（city_*.glb）与碰撞网格（collision.glb）
-tex/                       1024px 的 Poly Haven 贴图
+assets-hd/, tex2k/         高精度版的街区模型与 2048px 贴图（默认加载）
+assets/, tex/              轻量版的街区模型、1024px 贴图，以及两版共用的碰撞网格 collision.glb
 sky.hdr                    阴天天空（Poly Haven · Kloofendal Overcast Pure Sky）
 audio/                     原作配乐混音《The Flowers of Edinburgh》
 spots.json                 原作 14 个印相机位
@@ -54,8 +59,10 @@ python -m venv venv && venv/bin/pip install -r Edinburgh-Through-the-Lens/requir
 cd Edinburgh-Through-the-Lens && ../venv/bin/python tools/assets.py fetch && ../venv/bin/python tools/build.py prepare --jobs 2 && cd ..
 cd dev && npm install
 ../venv/bin/python tools/game_build.py ../Edinburgh-Through-the-Lens build   # 组装场景，导出各分区 GLB
-../venv/bin/python tools/prep_textures.py ../Edinburgh-Through-the-Lens ..    # 贴图与天空 → ../tex, ../sky.hdr
-./tools/pack.sh                                                              # 简化与压缩 → ../assets 与 manifest.json
+../venv/bin/python tools/prep_textures.py ../Edinburgh-Through-the-Lens ..        # 1024px 贴图与天空 → ../tex, ../sky.hdr
+../venv/bin/python tools/prep_textures.py ../Edinburgh-Through-the-Lens .. 2048   # 2048px 贴图 → ../tex2k
+./tools/pack.sh                                                                  # 轻量版 + 碰撞网格 → ../assets
+./tools/pack_hd.sh                                                               # 高精度版 → ../assets-hd
 npx esbuild src/main.js --bundle --format=esm --minify --outfile=../main.js
 ```
 

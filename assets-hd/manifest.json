@@ -1,0 +1,61 @@
+{
+ "chunks": [
+  {
+   "file": "assets-hd/city_01.glb",
+   "bytes": 15349508
+  },
+  {
+   "file": "assets-hd/city_02.glb",
+   "bytes": 5747108
+  },
+  {
+   "file": "assets-hd/city_04.glb",
+   "bytes": 14877972
+  },
+  {
+   "file": "assets-hd/city_05.glb",
+   "bytes": 7785848
+  },
+  {
+   "file": "assets-hd/city_06.glb",
+   "bytes": 3871060
+  },
+  {
+   "file": "assets-hd/city_07.glb",
+   "bytes": 16376848
+  },
+  {
+   "file": "assets-hd/city_08.glb",
+   "bytes": 13252704
+  },
+  {
+   "file": "assets-hd/city_10.glb",
+   "bytes": 1008012
+  },
+  {
+   "file": "assets-hd/city_12.glb",
+   "bytes": 2673808
+  },
+  {
+   "file": "assets-hd/city_13.glb",
+   "bytes": 7018552
+  },
+  {
+   "file": "assets-hd/city_14.glb",
+   "bytes": 1716320
+  },
+  {
+   "file": "assets-hd/city_15.glb",
+   "bytes": 6105068
+  },
+  {
+   "file": "assets-hd/city_16.glb",
+   "bytes": 4554012
+  }
+ ],
+ "collision": {
+  "file": "assets/collision.glb",
+  "bytes": 8327000
+ },
+ "textures": "tex2k/textures.json"
+}
